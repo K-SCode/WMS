@@ -32,7 +32,7 @@ namespace WMS.Application.common.Helper
 
             task.Status = WarehouseStatus.Completed;
             task.UpdatedAt = DateTimeOffset.UtcNow;
-
+            task.CompletedAt = DateTimeOffset.UtcNow;
             return task;
         }
 
@@ -45,6 +45,8 @@ namespace WMS.Application.common.Helper
 
             task.Status = WarehouseStatus.InProgress;
             task.UpdatedAt = DateTimeOffset.UtcNow;
+            task.StartedAt = DateTimeOffset.UtcNow;
+
             return task;
                     }
     }

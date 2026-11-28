@@ -6,6 +6,7 @@ using WMS.Api.Contracts;
 using WMS.Api.Extensions;
 using WMS.Application.Features.Raports.Query.GetMostProfitable;
 using WMS.Application.Features.Reports.Query.ListStockReport;
+using WMS.Application.Features.Reports.Query.ListWorkerPerformance;
 using WMS.Application.Features.Reports.Query.LowStockReport;
 using WMS.Core.Common;
 
@@ -60,14 +61,28 @@ namespace WMS.Api.Controllers
 
             return result.ToOkOrProblem();
         }
-        private static bool GetDate(string date, out DateTime minDate)
+
+        [HttpGet("workerPerformance")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> WorkerPerformance(
+            [FromQuery] string from,
+            [FromQuery] string to,
+            CancellationToken cancellationToken = default)
+        {
+            GetDate(from, out DateTime fromResult);
+            GetDate(to, out DateTime toResult);
+            var result = await sender.Send(new ListWorkerPerformanceQuery(fromResult, toResult), cancellationToken);
+            return result.ToOkOrProblem();
+        }
+        private static bool GetDate(string date, out DateTime resultDate)
         {
             return !DateTime.TryParseExact(
                 date,
                 "dd-MM-yyyy",
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.None,
-                out minDate);
+                out resultDate);
         }
     }
 }

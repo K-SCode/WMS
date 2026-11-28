@@ -55,6 +55,9 @@ namespace WMS.Core.Entities
 
         public int? AssignedUserId { get; set; }
         public DateTimeOffset AssignedAt { get; set; }
+        public DateTimeOffset? StartedAt { get; set; }
+        public DateTimeOffset? CompletedAt { get; set; }
+
 
     }
 }

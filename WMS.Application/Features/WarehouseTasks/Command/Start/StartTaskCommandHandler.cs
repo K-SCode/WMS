@@ -21,7 +21,7 @@ namespace WMS.Application.Features.WarehouseTasks.Command.Start
             if (!result.IsSuccess)
                 return result.Error!;
 
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
             return result.IsSuccess;
         }
     }
