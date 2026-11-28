@@ -55,7 +55,7 @@ namespace WMS.Api.Controllers
             CancellationToken cancellationToken = default)
         {
             var result = await sender.Send(
-                new LowStockReportQuery(salesDays, minFillPercent, minDaysLeft),
+                new ListLowStockReportQuery(salesDays, minFillPercent, minDaysLeft),
                 cancellationToken);
 
             return result.ToOkOrProblem();

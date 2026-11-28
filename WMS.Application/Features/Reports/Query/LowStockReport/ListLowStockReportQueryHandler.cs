@@ -7,8 +7,8 @@ using WMS.Core.Common.Enum;
 
 namespace WMS.Application.Features.Reports.Query.LowStockReport
 {
-    public class LowStockReportQueryHandler(ISqlConnectionFactory connectionFactory)
-        : IQueryHandler<LowStockReportQuery, Result<IReadOnlyCollection<LowStockReportDto>>>
+    public class ListLowStockReportQueryHandler(ISqlConnectionFactory connectionFactory)
+        : IQueryHandler<ListLowStockReportQuery, Result<IReadOnlyCollection<ListLowStockReportDto>>>
     {
         private const string StockSql = """
             SELECT
@@ -32,8 +32,8 @@ namespace WMS.Application.Features.Reports.Query.LowStockReport
             GROUP BY i.ProductId;
             """;
 
-        public async ValueTask<Result<IReadOnlyCollection<LowStockReportDto>>> Handle(
-            LowStockReportQuery query,
+        public async ValueTask<Result<IReadOnlyCollection<ListLowStockReportDto>>> Handle(
+            ListLowStockReportQuery query,
             CancellationToken cancellationToken)
         {
             using var connection = connectionFactory.CreateConnection();
@@ -58,10 +58,10 @@ namespace WMS.Application.Features.Reports.Query.LowStockReport
 
         }
 
-        private static LowStockReportDto Calculate(
+        private static ListLowStockReportDto Calculate(
             StockRow product,
             decimal soldInPeroid,
-            LowStockReportQuery query)
+            ListLowStockReportQuery query)
         {
             decimal fillPercent = product.MaxQuantity > 0 
                 ? product.Quantity / product.MaxQuantity * 100 
@@ -73,7 +73,7 @@ namespace WMS.Application.Features.Reports.Query.LowStockReport
                 ? product.Quantity / averageDailySels
                 : null;
 
-            return new LowStockReportDto(
+            return new ListLowStockReportDto(
                 product.ProductId,
                 product.Name,
                 product.Unit,

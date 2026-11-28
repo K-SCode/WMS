@@ -2,9 +2,9 @@
 
 namespace WMS.Application.Features.Reports.Query.LowStockReport
 {
-    public class LowStockReportQueryValidator : AbstractValidator<LowStockReportQuery>
+    public class ListLowStockReportQueryValidator : AbstractValidator<ListLowStockReportQuery>
     {
-        public LowStockReportQueryValidator() 
+        public ListLowStockReportQueryValidator() 
         {
             RuleFor(q => q.SalesDays).InclusiveBetween(1, 365);
             RuleFor(q => q.MinFillPercent).InclusiveBetween(1, 100);

@@ -4,9 +4,9 @@ using WMS.Core.Common;
 
 namespace WMS.Application.Features.Reports.Query.LowStockReport
 {
-    public sealed record LowStockReportQuery(
+    public sealed record ListLowStockReportQuery(
         int SalesDays = 30,
         int MinFillPercent = 20,
         int MinDaysLeft = 7
-        ) : IQuery<Result<IReadOnlyCollection<LowStockReportDto>>>;
+        ) : IQuery<Result<IReadOnlyCollection<ListLowStockReportDto>>>;
 }

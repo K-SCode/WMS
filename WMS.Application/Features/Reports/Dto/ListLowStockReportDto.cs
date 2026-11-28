@@ -1,7 +1,7 @@
 ﻿
 namespace WMS.Application.Features.Reports.Dto
 {
-    public sealed record LowStockReportDto(
+    public sealed record ListLowStockReportDto(
         int ProductId,
         string Name,
         string Unit,
