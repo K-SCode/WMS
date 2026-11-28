@@ -1,10 +1,11 @@
-using WMS.Infrastructure.Data;
 using Mapster;
-using WMS.Application;
-using WMS.Infrastructure;
-using WMS.Application.Interfaces.Infrastructure;
-using WMS.Api.Services;
 using Serilog;
+using WMS.Api.Middleware;
+using WMS.Api.Services;
+using WMS.Application;
+using WMS.Application.Interfaces.Infrastructure;
+using WMS.Infrastructure;
+using WMS.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,9 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -35,11 +39,12 @@ if (app.Environment.IsDevelopment())
 await IdentitySeeder.SeedRolesAsync(app.Services);
 
 
-app.UseHttpsRedirection();
+app.UseSerilogRequestLogging();
+app.UseExceptionHandler();
 
+app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseSerilogRequestLogging();
 app.MapControllers();
 
 app.Run();
