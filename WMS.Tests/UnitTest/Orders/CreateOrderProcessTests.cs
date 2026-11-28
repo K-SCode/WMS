@@ -1,8 +1,10 @@
 ﻿
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
 using WMS.Application.common.Service;
+using WMS.Application.Features.Orders.Command.CreateOrder;
 using WMS.Application.Features.Orders.Command.Service;
 using WMS.Application.Features.Orders.Dto;
 using WMS.Application.Interfaces.Infrastructure;
@@ -41,7 +43,8 @@ namespace WMS.Tests.UnitTest.Orders
                 _assingOrderItems.Object,
                 _decreaseQuantity.Object,
                 _createWarehouseTask.Object,
-                _unitOfWork.Object);
+                _unitOfWork.Object,
+                NullLogger<CreateOrderProcess>.Instance);
         }
         private void AssingItemsToOrder(bool isSuccess)
         {

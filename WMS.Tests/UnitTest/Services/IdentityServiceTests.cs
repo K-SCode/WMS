@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
+using WMS.Application.Features.Orders.Command.CreateOrder;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Core.Common;
 using WMS.Core.Entities.Auth;
@@ -39,7 +41,11 @@ namespace WMS.Tests.UnitTest.Services
                 null!);
             _tokenService = new Mock<ITokenService>();
 
-            _sut = new IdentityService(_userManager.Object, _roleManager.Object,_tokenService.Object);
+            _sut = new IdentityService(
+                _userManager.Object,
+                _roleManager.Object,
+                _tokenService.Object,
+                NullLogger<IdentityService>.Instance);
         }
 
         [Fact]

@@ -1,7 +1,9 @@
-﻿using Moq;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using Shouldly;
 using System.Net.NetworkInformation;
 using WMS.Application.Features.Orders.Command.CancelOrder;
+using WMS.Application.Features.Orders.Command.CreateOrder;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Application.Interfaces.Orders;
 using WMS.Core.Common.Enum;
@@ -20,7 +22,10 @@ namespace WMS.Tests.UnitTest.Orders
         {
             _unitOfWork = new Mock<IUnitOfWork>();
             _orderRestocking = new Mock<IOrderRestocking>();
-            _sut = new CancelOrderHandler(_unitOfWork.Object,_orderRestocking.Object);
+            _sut = new CancelOrderHandler(
+                _unitOfWork.Object,
+                _orderRestocking.Object,
+                NullLogger<CancelOrderHandler>.Instance);
         }
 
         [Fact]

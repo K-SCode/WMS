@@ -1,10 +1,12 @@
 ﻿using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
 using WMS.Application.Features.GoodsReceived.Commands;
 using WMS.Application.Features.GoodsReceived.Commands.ImportFileGoodsReceived;
 using WMS.Application.Features.GoodsReceived.Dto;
+using WMS.Application.Features.Orders.Command.CreateOrder;
 using WMS.Application.Interfaces.GoodsReceipts;
 using WMS.Application.Interfaces.Import;
 using WMS.Core.Common;
@@ -28,7 +30,8 @@ namespace WMS.Tests.UnitTest.GoodsReceived
             _sut = new ImportFileGoodsReceivedCommandHandler(
                 _adapterFactory.Object,
                 _goodsReceivedProcess.Object,
-                _validator.Object);
+                _validator.Object,
+                NullLogger<ImportFileGoodsReceivedCommandHandler>.Instance);
         }
         private static ImportFileGoodsReceivedCommand CreateCommand()
         {

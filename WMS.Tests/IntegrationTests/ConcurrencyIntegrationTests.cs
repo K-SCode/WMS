@@ -1,4 +1,6 @@
-﻿using Shouldly;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using Serilog.Core;
+using Shouldly;
 using WMS.Application.common.Exceptions;
 using WMS.Core.Entities;
 using WMS.Infrastructure.Data;
@@ -11,6 +13,7 @@ namespace WMS.Tests.IntegrationTests
     public class ConcurrencyIntegrationTests(SqlServerDatabaseFixture database)
         :IClassFixture<SqlServerDatabaseFixture>
     {
+        private readonly NullLogger<UnitOfWorks> loggerUOW = NullLogger<UnitOfWorks>.Instance;
         [Fact]
         public async Task TwoUsersChangesSameStock_SecondSaveFails_FirstChangesIsNotOverwritten()
         {
@@ -20,8 +23,8 @@ namespace WMS.Tests.IntegrationTests
             await using ApplicationDbContext userAContext = database.CreateContext();
             await using ApplicationDbContext userBContext = database.CreateContext();
 
-            var userA = new UnitOfWorks(userAContext);
-            var userB = new UnitOfWorks(userBContext);
+            var userA = new UnitOfWorks(userAContext, loggerUOW);
+            var userB = new UnitOfWorks(userBContext, loggerUOW);
 
             Stock stockA = await userA.Stock.GetByIdAsync(stockId, ct);
             Stock stockB = await userB.Stock.GetByIdAsync(stockId, ct);
@@ -51,14 +54,14 @@ namespace WMS.Tests.IntegrationTests
 
             await using (ApplicationDbContext userBRequest = database.CreateContext())
             {
-                var userB = new UnitOfWorks(userBRequest);
+                var userB = new UnitOfWorks(userBRequest, loggerUOW);
                 Stock stock = await userB.Stock.GetByIdAsync(stockId, ct);
                 stock.Quantity = 50;
                 await userB.SaveChangesAsync(ct);
             }
 
             await using ApplicationDbContext putRquest = database.CreateContext();
-            var userA = new UnitOfWorks(putRquest);
+            var userA = new UnitOfWorks(putRquest, loggerUOW);
             Stock stockToUpdate = await userA.Stock.GetByIdAsync(stockId, ct);
 
             stockToUpdate.Quantity = 20;

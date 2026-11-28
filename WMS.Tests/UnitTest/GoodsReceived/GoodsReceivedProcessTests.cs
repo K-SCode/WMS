@@ -1,10 +1,12 @@
 ﻿using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Shouldly;
 using WMS.Application.common.Service;
 using WMS.Application.Features.GoodsReceived.Commands;
 using WMS.Application.Features.GoodsReceived.Dto;
 using WMS.Application.Features.GoodsReceived.Services;
+using WMS.Application.Features.Orders.Command.CreateOrder;
 using WMS.Application.Interfaces.GoodsReceipts;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Application.Interfaces.Stocks;
@@ -36,7 +38,8 @@ namespace WMS.Tests.UnitTest.GoodsReceived
                 _increaseQuantity.Object,
                 _saveReceipt.Object,
                 _createWarehouseTask.Object,
-                _unitOfWork.Object);
+                _unitOfWork.Object,
+                NullLogger<GoodsReceivedProcess>.Instance);
 
             _calls = new();
         }

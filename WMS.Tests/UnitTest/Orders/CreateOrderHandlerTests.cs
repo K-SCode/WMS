@@ -1,9 +1,10 @@
-﻿using Moq;
+﻿using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using Shouldly;
+using WMS.Application.common.Service;
 using WMS.Application.Features.Orders.Command.CreateOrder;
 using WMS.Application.Features.Orders.Dto;
 using WMS.Application.Interfaces.Orders;
-using WMS.Core.Common;
 using WMS.Core.Common.Enum;
 using Xunit;
 
@@ -16,7 +17,9 @@ namespace WMS.Tests.UnitTest.Orders
         public CreateOrderHandlerTests()
         {
             _createOrderProcess = new Mock<ICreateOrderProcess>();
-            _sut = new CreateOrderHandler(_createOrderProcess.Object);
+            _sut = new CreateOrderHandler(
+                _createOrderProcess.Object,
+                NullLogger<CreateOrderHandler>.Instance);
         }
 
         private static CreateOrderCommand CreateCommand(string nip)
