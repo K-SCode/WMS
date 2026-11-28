@@ -6,6 +6,7 @@ using WMS.Api.Contracts;
 using WMS.Api.Extensions;
 using WMS.Application.Features.Raports.Query.GetMostProfitable;
 using WMS.Application.Features.Reports.Query.ListStockReport;
+using WMS.Application.Features.Reports.Query.LowStockReport;
 using WMS.Core.Common;
 
 namespace WMS.Api.Controllers
@@ -44,6 +45,21 @@ namespace WMS.Api.Controllers
             return result.ToOkOrProblem();
         }
 
+        [HttpGet("lowStock")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        public async Task<IActionResult> LowStock(
+            [FromQuery] int salesDays = 30,
+            [FromQuery] int minFillPercent = 20,
+            [FromQuery] int minDaysLeft = 7,
+            CancellationToken cancellationToken = default)
+        {
+            var result = await sender.Send(
+                new LowStockReportQuery(salesDays, minFillPercent, minDaysLeft),
+                cancellationToken);
+
+            return result.ToOkOrProblem();
+        }
         private static bool GetDate(string date, out DateTime minDate)
         {
             return !DateTime.TryParseExact(
