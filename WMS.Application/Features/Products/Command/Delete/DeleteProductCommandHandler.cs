@@ -1,4 +1,5 @@
 ﻿using Mediator;
+using Microsoft.Extensions.Logging;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Core.Common;
 using WMS.Core.Entities;
@@ -6,12 +7,14 @@ using WMS.Core.Entities;
 namespace WMS.Application.Features.Products.Command.Delete
 {
     public class DeleteProductCommandHandler(
-        IUnitOfWork unitOfWorks) : ICommandHandler<DeleteProductCommand, Result<bool>>
+        IUnitOfWork unitOfWorks,
+        ILogger<DeleteProductCommandHandler> logger) : ICommandHandler<DeleteProductCommand, Result<bool>>
     {
         public async ValueTask<Result<bool>> Handle(DeleteProductCommand command, CancellationToken cancellationToken)
         {
             if(await ExistsProductAsync(command.Id,cancellationToken))
             {
+                logger.LogInformation("The Product with Id: {ProductId} cannot be delate",command.Id);
                 return Errors<Product>.ObjectNotExists(command.Id);
             }
 

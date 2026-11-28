@@ -1,4 +1,5 @@
 ﻿using Mediator;
+using Microsoft.Extensions.Logging;
 using WMS.Application.common.Helper;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Application.Interfaces.Orders;
@@ -10,7 +11,8 @@ namespace WMS.Application.Features.Orders.Command.ReturnOrder
 {
     public class ReturnOrderHandler(
         IUnitOfWork unitOfWorks,
-        IOrderRestocking orderRestocking)
+        IOrderRestocking orderRestocking,
+        ILogger<ReturnOrderHandler> logger)
         : ICommandHandler<ReturnOrderCommand, Result<bool>>
     {
         public async ValueTask<Result<bool>> Handle(
@@ -27,11 +29,13 @@ namespace WMS.Application.Features.Orders.Command.ReturnOrder
 
             if(order!.Status == OrderStatus.Cancelled)
             {
+                logger.LogInformation("Order {OrderId} is Cancelled - nothing to do", order.Id);
                 return Errors.CanNotChangeStatus;
             }
 
             if (order!.Status == OrderStatus.Returned)
             {
+                logger.LogInformation("Order {OrderId} is already returned - nothing to do", order.Id);
                 return true;
             }
 
@@ -43,6 +47,10 @@ namespace WMS.Application.Features.Orders.Command.ReturnOrder
                 return false;
             }
             await unitOfWorks.SaveChangesAsync(cancellationToken);
+            logger.LogInformation(
+                "Order {OrderId} returned, {itemsCount} item(s) returned to stock",
+                order.Id,
+                order.Items.Count);
             return true;
         }
 

@@ -1,4 +1,5 @@
-﻿using WMS.Application.Features.GoodsReceived.Dto;
+﻿using Microsoft.Extensions.Logging;
+using WMS.Application.Features.GoodsReceived.Dto;
 using WMS.Application.Interfaces.GoodsReceipts;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Application.Interfaces.Stocks;
@@ -12,7 +13,8 @@ namespace WMS.Application.Features.GoodsReceived.Services
         IIncreaseQuantity increaseQuantity,
         ISaveGoodsReceipt saveGoodsReceipt,
         ICreateWarehouseTask createWarehouseTask,
-        IUnitOfWork unitOfWorks) : IGoodsReceivedProcess
+        IUnitOfWork unitOfWorks,
+        ILogger<GoodsReceivedProcess> logger) : IGoodsReceivedProcess
     {
         public async Task<bool>ProcessAsync(
             GoodsReceivedNote goodsReceived,
@@ -43,10 +45,21 @@ namespace WMS.Application.Features.GoodsReceived.Services
 
             await unitOfWorks.SaveChangesAsync(ct);
 
-                await transaction.CommitAsync(ct);
+            await transaction.CommitAsync(ct);
+
+            int outOfSpace = increaseResult
+                .SelectMany(r => r!.ResolveStatuses)
+                .Count(s => s.Status == StockManageStatus.OutOfSapce);
+
+            logger.LogInformation("Goods receipt {GrnNumber} saved with {ProductCount} product(s)",
+                grn.GRNNumber, goodsReceived.Products.Count);
+
+            if (outOfSpace > 0)
+                logger.LogWarning("Goods receipt {GrnNumber}: {Count} item(s) did not fit in stock locations",
+                    grn.GRNNumber, outOfSpace);
+
             return true;
         }
-
 
     }
 }

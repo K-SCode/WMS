@@ -1,4 +1,5 @@
 ﻿using Mediator;
+using Microsoft.Extensions.Logging;
 using WMS.Application.Features.Orders.Dto;
 using WMS.Application.Interfaces.Orders;
 using WMS.Core.Common;
@@ -7,7 +8,8 @@ using WMS.Core.Entities;
 namespace WMS.Application.Features.Orders.Command.CreateOrder
 {
     public class CreateOrderHandler(
-        ICreateOrderProcess process
+        ICreateOrderProcess process,
+        ILogger<CreateOrderHandler> logger
         ) : ICommandHandler<CreateOrderCommand, Result<int>>
     {
         public async ValueTask<Result<int>> Handle(
@@ -25,6 +27,12 @@ namespace WMS.Application.Features.Orders.Command.CreateOrder
                 command.Information,
                 cancellationToken);
 
+            logger.LogInformation(
+                "Order with id: {OrderId} created for phone: {PhoneNumber}, items: {ItemsCount}",
+                order,
+                command.Customer.Phone,
+                command.Products.Count);
+
             return order;
         }
         private static bool VerifyNip(string? nip) =>
@@ -41,6 +49,7 @@ namespace WMS.Application.Features.Orders.Command.CreateOrder
             {
                 return false;
             }
+
             return true;
         }
         private static bool LengthIsCorrect(string nip) => nip.Length == 10;

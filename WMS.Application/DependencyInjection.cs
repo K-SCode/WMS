@@ -24,6 +24,7 @@ namespace WMS.Application
                 options.Assemblies = [typeof(CreateProductCommand)];
                 options.PipelineBehaviors =
                 [
+                    typeof(LoggingBehaviour<,>),
                     typeof(ValidationBehavior<,>),
                     typeof(ConcurrencyRetryBehaviour<,>)
                 ];

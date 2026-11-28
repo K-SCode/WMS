@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Mediator;
+using Microsoft.Extensions.Logging;
 using WMS.Application.Features.GoodsReceived.Dto;
 using WMS.Application.Interfaces.GoodsReceipts;
 using WMS.Application.Interfaces.Import;
@@ -10,7 +11,8 @@ namespace WMS.Application.Features.GoodsReceived.Commands.ImportFileGoodsReceive
     public class ImportFileGoodsReceivedCommandHandler(
         IProductImportFileAdapterFactory productAdapterFactory,
         IGoodsReceivedProcess processor,
-        IValidator<ProductReceived> validator) :
+        IValidator<ProductReceived> validator,
+        ILogger<ImportFileGoodsReceivedCommandHandler> logger) :
         ICommandHandler<ImportFileGoodsReceivedCommand, Result<bool>>
     {
         public async ValueTask<Result<bool>> Handle(
@@ -21,6 +23,7 @@ namespace WMS.Application.Features.GoodsReceived.Commands.ImportFileGoodsReceive
 
             if(adapter is null)
             {
+                logger.LogInformation("Import rejected: unsupported file format {Format}", command.Format);
                 return Errors.InvalidFileFormat(command.Format);
             }
 
@@ -29,6 +32,7 @@ namespace WMS.Application.Features.GoodsReceived.Commands.ImportFileGoodsReceive
             (bool IsSuccess, string Error) validData = await ValidDataAsync(importedItems, cancellationToken);
             if (!validData.IsSuccess)
             {
+                logger.LogInformation("Import file has unsupported data");
                 return Errors<GoodsReceviedValidator>.ValidationProductFailure(validData.Error);
             }
 
@@ -37,6 +41,9 @@ namespace WMS.Application.Features.GoodsReceived.Commands.ImportFileGoodsReceive
             var result = await processor.ProcessAsync(goodsReceivedNote, cancellationToken);
             if (!result)
                 return false;
+
+            logger.LogInformation("The data was successfully imported from the {Format} file", command.Format);
+
             return true;
         }
         private async Task<(bool,string)> ValidDataAsync(IEnumerable<ProductReceived> items,CancellationToken ct)

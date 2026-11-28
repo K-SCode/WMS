@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Core.Common;
 using WMS.Core.Entities.Auth;
@@ -9,7 +10,8 @@ namespace WMS.Infrastructure.Auth
     public class IdentityService(
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole<int>> roleManager,
-        ITokenService tokenService) : IIdentityService
+        ITokenService tokenService,
+        ILogger<IdentityService> logger) : IIdentityService
     {
         public async Task<Result<bool>> AssignRole(string email, string role)
         {
@@ -32,9 +34,15 @@ namespace WMS.Infrastructure.Auth
             var addResult = await userManager.AddToRoleAsync(user, role);
             if (!addResult.Succeeded)
             {
+                logger.LogWarning(
+                    "Adding role {Role} to user {UserId} failed",
+                     role,
+                     user.Id);
                 return Errors<ApplicationUser>.OperationFailed;
             }
             await userManager.UpdateSecurityStampAsync(user);
+
+            logger.LogInformation("User {UserId} now has role {Role}", user.Id, role);
             return true;
         }
 
@@ -47,6 +55,9 @@ namespace WMS.Infrastructure.Auth
                 return Errors.Unauthorized;
             }
             AuthToken authToken = await tokenService.CreateTokenAsync(user!.Id);
+
+            logger.LogInformation("User {UserId} logged in", user.Id);
+
             return authToken;
         }
 
@@ -79,10 +90,13 @@ namespace WMS.Infrastructure.Auth
 
             if(!result.Succeeded)
             {
+                logger.LogWarning("User registration failed");
                 return Errors<ApplicationUser>.OperationFailed;
             }
 
             await userManager.AddToRoleAsync(user, Roles.User);
+
+            logger.LogInformation("User {UserId} registered", user.Id);
             return true;
         }
         private async Task<Result<bool>> RemoveCurrentRoleAsync(string role, ApplicationUser user)
@@ -98,6 +112,10 @@ namespace WMS.Infrastructure.Auth
                 var removeResult = await userManager.RemoveFromRolesAsync(user, currentRole);
                 if (!removeResult.Succeeded)
                 {
+                    logger.LogWarning(
+                        "Removing roles from user {UserId} failed",
+                        user.Id
+                        );
                     return Errors<ApplicationUser>.OperationFailed;
                 }
             }
@@ -113,16 +131,19 @@ namespace WMS.Infrastructure.Auth
         {
             if(user is null)
             {
+                logger.LogWarning("Login attempt for an unknown e-mail");
                 return false;
             }
 
             if(await userManager.IsLockedOutAsync(user))
             {
+                logger.LogWarning("Login attempt for locked account {UserId}", user.Id);
                 return false;
             }
             if(!await userManager.CheckPasswordAsync(user, password))
             {
                 await userManager.AccessFailedAsync(user);
+                logger.LogInformation("Increase access failed count");
                 return false;
             }
             await userManager.ResetAccessFailedCountAsync(user);

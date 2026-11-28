@@ -1,5 +1,6 @@
 ﻿using Mapster;
 using Mediator;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,13 +10,20 @@ using WMS.Core.Entities;
 
 namespace WMS.Application.Features.Locations.Command.Create
 {
-    public sealed class CreateLocationCommandHandler(IUnitOfWork unitOfWorks)
+    public sealed class CreateLocationCommandHandler(
+        IUnitOfWork unitOfWorks,
+        ILogger<CreateLocationCommandHandler> logger)
         : ICommandHandler<CreateLocationCommand, Result<int>>
     {
         public async ValueTask<Result<int>> Handle(CreateLocationCommand command, CancellationToken cancellationToken)
         {
             if(await LocationExistsAsync(command,cancellationToken))
             {
+                logger.LogInformation(
+                    "Location with numer: {Number}, rack: {Rack}, sector: {Sector} is already exists",
+                    command.Number,
+                    command.Rack,
+                    command.Sector);
                 return Errors<Location>.ObjectExists;
             }
 

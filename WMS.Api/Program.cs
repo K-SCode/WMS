@@ -4,8 +4,16 @@ using WMS.Application;
 using WMS.Infrastructure;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Api.Services;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.ClearProviders();
+
+builder.Host.UseSerilog((context, loggerConfig) =>
+{
+    loggerConfig.ReadFrom.Configuration(context.Configuration);
+});
 
 // Add services to the container.
 
@@ -31,7 +39,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
+app.UseSerilogRequestLogging();
 app.MapControllers();
 
 app.Run();

@@ -1,4 +1,5 @@
 ﻿using Mediator;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,13 +9,21 @@ using WMS.Core.Entities;
 
 namespace WMS.Application.Features.Locations.Command.Delete
 {
-    public sealed class DeleteLocationCommandHandler(IUnitOfWork unitOfWorks) : ICommandHandler<DeleteLocationCommand, Result<bool>>
+    public sealed class DeleteLocationCommandHandler(
+        IUnitOfWork unitOfWorks,
+        ILogger<DeleteLocationCommandHandler> logger) : ICommandHandler<DeleteLocationCommand, Result<bool>>
     {
         public async ValueTask<Result<bool>> Handle(DeleteLocationCommand command, CancellationToken cancellationToken)
         {
 
             if (!await LocationExistsAsync(command.Id, cancellationToken))
+            {
+                logger.LogInformation(
+                    "Location (Id: {LocationId}) not exists",
+                    command.Id);
+
                 return Errors<Location>.ObjectNotExists(command.Id);
+            }
 
             await DeleteLocationAsync(command.Id, cancellationToken);
 

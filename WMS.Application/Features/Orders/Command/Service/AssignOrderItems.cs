@@ -1,10 +1,13 @@
-﻿using WMS.Application.Interfaces.Infrastructure;
+﻿using Microsoft.Extensions.Logging;
+using WMS.Application.Interfaces.Infrastructure;
 using WMS.Application.Interfaces.Orders;
 using WMS.Core.Entities;
 
 namespace WMS.Application.Features.Orders.Command.Service
 {
-    public class AssignOrderItems(IUnitOfWork unitOfWorks) : IAssignOrderItems
+    public class AssignOrderItems(
+        IUnitOfWork unitOfWorks,
+        ILogger<AssignOrderItems> logger) : IAssignOrderItems
     {
         public async Task<bool> Assing(
             IReadOnlyCollection<OrderItem> request,
@@ -17,6 +20,9 @@ namespace WMS.Application.Features.Orders.Command.Service
                 var product = await unitOfWorks.Product.GetByIdAsync(item.ProductId, ct);
                 if (product is null)
                 {
+                    logger.LogInformation(
+                        "Product with Id: {ProductId} not exits, whole process cancelled",
+                        item.ProductId);
                     return false;
                 }
 
@@ -26,6 +32,10 @@ namespace WMS.Application.Features.Orders.Command.Service
                 items.Add(item);
             }
             await unitOfWorks.OrderItems.AddRangeAsync(items, ct);
+
+            logger.LogInformation(
+                "{ItemsCount} items were added",
+                items.Count);
             return true;
         }
 

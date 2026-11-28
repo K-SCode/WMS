@@ -1,4 +1,5 @@
-﻿using WMS.Application.Interfaces.Infrastructure;
+﻿using Microsoft.Extensions.Logging;
+using WMS.Application.Interfaces.Infrastructure;
 using WMS.Application.Interfaces.Warehouse;
 using WMS.Core.Common.Enum;
 using WMS.Core.Entities;
@@ -7,7 +8,8 @@ namespace WMS.Application.common.Service
 {
     public class CreateWarehouseTask(
         IUnitOfWork unitOfWorks,
-        IAssignWorker assignWorker) : ICreateWarehouseTask
+        IAssignWorker assignWorker,
+        ILogger<CreateWarehouseTask> logger) : ICreateWarehouseTask
     {
         public async Task CreateTaskAsync(
             IReadOnlyCollection<StockResult> items,
@@ -35,6 +37,8 @@ namespace WMS.Application.common.Service
             await assignWorker.AssignAsync(task, ct);
 
             await unitOfWorks.Warehouse.AddRangeAsync(task, ct);
+
+            logger.LogInformation("The assignment was successfull");
         }
     }
 }

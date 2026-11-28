@@ -1,4 +1,5 @@
 ﻿using Mediator;
+using Microsoft.Extensions.Logging;
 using WMS.Application.common.Abstraction;
 using WMS.Application.common.Exceptions;
 using WMS.Application.Interfaces.Infrastructure;
@@ -7,7 +8,8 @@ using WMS.Core.Common;
 namespace WMS.Application.Behaviors
 {
     public class ConcurrencyRetryBehaviour<TMessage, TResponse>(
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ILogger<ConcurrencyRetryBehaviour<TMessage,TResponse>> logger)
         : IPipelineBehavior<TMessage, TResponse>
         where TMessage : IMessage
         where TResponse : Result, IValidationFailureFactory<TResponse>
@@ -19,18 +21,23 @@ namespace WMS.Application.Behaviors
             CancellationToken cancellationToken)
         {
 
-            int i = 1;
+            int attempt = 1;
             while(true)
             {
                 try
                 {
                     return await next(message, cancellationToken);
                 }
-                catch(ConcurrencyConflictException) when (i < MaxAttempts && message is not IVersionedCommand)
+                catch(ConcurrencyConflictException) when (attempt < MaxAttempts && message is not IVersionedCommand)
                 {
-                    i++;
+                    attempt++;
                     unitOfWork.ClearTrackedChanges();
-                    await Task.Delay(Random.Shared.Next(20, 100) * i, cancellationToken);
+                    logger.LogWarning(
+                        "Conflict in {RequestName}, retrying (attempt {Attempt} of {MaxAttempts})",
+                        typeof(TMessage).Name,
+                        attempt,
+                        MaxAttempts);
+                    await Task.Delay(Random.Shared.Next(20, 100) * attempt, cancellationToken);
                 }
                 catch(ConcurrencyConflictException)
                 {

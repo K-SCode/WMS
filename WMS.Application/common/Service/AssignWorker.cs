@@ -1,4 +1,5 @@
-﻿using WMS.Application.common.Helper;
+﻿using Microsoft.Extensions.Logging;
+using WMS.Application.common.Helper;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Application.Interfaces.Warehouse;
 using WMS.Core.Common;
@@ -9,18 +10,25 @@ namespace WMS.Application.common.Service
 {
     public class AssignWorker(
         IUnitOfWork unitOfWork,
-        IWorkerDirectory workerDirectory) : IAssignWorker
+        IWorkerDirectory workerDirectory,
+        ILogger<AssignWorker> logger) : IAssignWorker
     {
         public async Task AssignAsync(IReadOnlyCollection<WarehouseTask> tasks, CancellationToken ct)
         {
             var pending = tasks.Where(
                 t => t.Status == WarehouseStatus.Pending).ToList();
             if (pending.Count == 0)
+            {
+                logger.LogInformation("Any task havenot Pending status");
                 return;
+            }
 
             var workers = await workerDirectory.GetActiveWarehousemenIdsAsync(ct);
             if (workers.Count == 0)
+            {
+                logger.LogWarning("There are no active warehouse workers; tasks cannot be assigned.");
                 return;
+            }
 
             var openTasks = await unitOfWork.Warehouse.CountOpenTasksByUserAsync(workers, ct);
 
@@ -35,6 +43,11 @@ namespace WMS.Application.common.Service
                 if (!result.IsSuccess)
                     return;
             }
+
+            logger.LogInformation(
+                "{TasksCount} tasks have been assigned to the user: {userId}",
+                tasks.Count,
+                chosen);
         }
     }
 }

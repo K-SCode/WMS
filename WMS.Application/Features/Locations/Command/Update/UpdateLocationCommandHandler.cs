@@ -1,5 +1,6 @@
 ﻿using Mapster;
 using Mediator;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,7 +10,9 @@ using WMS.Core.Entities;
 
 namespace WMS.Application.Features.Locations.Command.Update
 {
-    public sealed class UpdateLocationCommandHandler(IUnitOfWork unitOfWorks) : ICommandHandler<UpdateLocationCommand, Result<bool>>
+    public sealed class UpdateLocationCommandHandler(
+        IUnitOfWork unitOfWorks,
+        ILogger<UpdateLocationCommandHandler> logger) : ICommandHandler<UpdateLocationCommand, Result<bool>>
     {
         public async ValueTask<Result<bool>> Handle(UpdateLocationCommand command, CancellationToken cancellationToken)
         {
@@ -19,6 +22,9 @@ namespace WMS.Application.Features.Locations.Command.Update
 
             if (await IsTakenByAnotherLocation(location, command, cancellationToken))
             {
+                logger.LogInformation(
+                    "Location {LocationId} cannot be changed. The target location already exists",
+                    command.Id);
                 return Errors<Location>.ObjectExists;
             }
             command.Adapt(location);

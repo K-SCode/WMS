@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Logging;
 using WMS.Application.common.Exceptions;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Application.Interfaces.Repositories;
@@ -7,7 +8,7 @@ using WMS.Infrastructure.Data;
 
 namespace WMS.Infrastructure.Repositories
 {
-    public class UnitOfWorks(ApplicationDbContext context) : IUnitOfWork
+    public class UnitOfWorks(ApplicationDbContext context, ILogger<UnitOfWorks> logger) : IUnitOfWork
     {
         private ILocationRepository? _location;
         private IProductRepository? _product;
@@ -58,6 +59,8 @@ namespace WMS.Infrastructure.Repositories
             {
                 var entities = string.Join(", ",
                     ex.Entries.Select(e => e.Metadata.ClrType.Name).Distinct());
+
+                logger.LogWarning("Concurrency conflict while saving {Entities}", entities);
 
                 throw new ConcurrencyConflictException(
                     $"Concurrency conflict while saving: {entities}.", ex);

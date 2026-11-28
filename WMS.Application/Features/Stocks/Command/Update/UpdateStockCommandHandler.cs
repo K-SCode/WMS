@@ -1,5 +1,6 @@
 ﻿using Mapster;
 using Mediator;
+using Microsoft.Extensions.Logging;
 using WMS.Application.common.Helper;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Core.Common;
@@ -7,13 +8,18 @@ using WMS.Core.Entities;
 
 namespace WMS.Application.Features.Stocks.Command.Update
 {
-    public sealed class UpdateStockCommandHandler(IUnitOfWork unitOfWorks) : ICommandHandler<UpdateStockCommand, Result<bool>>
+    public sealed class UpdateStockCommandHandler(
+        IUnitOfWork unitOfWorks,
+        ILogger<UpdateStockCommandHandler> logger) : ICommandHandler<UpdateStockCommand, Result<bool>>
     {
         public async ValueTask<Result<bool>> Handle(UpdateStockCommand command, CancellationToken cancellationToken)
         {
             var verifyResult = await ExistsDataAsync(command, cancellationToken);
             if (verifyResult is not null)
             {
+                logger.LogWarning(
+                    "Stock Id: {StockId} cannot be updated. Stock with the same data is already exists",
+                    command.Id);
                 return verifyResult;
             }
 
@@ -22,6 +28,7 @@ namespace WMS.Application.Features.Stocks.Command.Update
 
             await UpdateStock(stock, cancellationToken);
 
+            logger.LogInformation("The stock was successfully identified");
             return true;
         }
 

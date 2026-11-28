@@ -1,5 +1,6 @@
 ﻿using Mapster;
 using Mediator;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,7 +11,8 @@ using WMS.Core.Entities;
 namespace WMS.Application.Features.Products.Command.Update
 {
     public class UpdateProductCommandHandler(
-        IUnitOfWork unitOfWorks)
+        IUnitOfWork unitOfWorks,
+        ILogger<UpdateProductCommandHandler> logger)
         : ICommandHandler<UpdateProductCommand, Result<bool>>
     {
         public async ValueTask<Result<bool>> Handle(
@@ -20,6 +22,8 @@ namespace WMS.Application.Features.Products.Command.Update
             var product = await unitOfWorks.Product.GetByIdAsync(command.Id, cancellationToken);
             if (!await ExistsProduct(product!)) 
             {
+                logger.LogWarning("The product Id: {ProductId} cannot be change. The target Product is already exists",
+                    command.Id);
                 return Errors<Product>.ObjectNotExists(command.Id); ;
             }
 

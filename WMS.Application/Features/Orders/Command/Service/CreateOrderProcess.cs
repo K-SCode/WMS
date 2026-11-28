@@ -1,4 +1,5 @@
 ﻿using Mapster;
+using Microsoft.Extensions.Logging;
 using WMS.Application.common.Service;
 using WMS.Application.Features.Orders.Dto;
 using WMS.Application.Interfaces.Infrastructure;
@@ -17,7 +18,8 @@ namespace WMS.Application.Features.Orders.Command.Service
         IAssignOrderItems assignOrderItems,
         IDecreaseQuantity decreaseQuantity,
         ICreateWarehouseTask createWarehouseTask,
-        IUnitOfWork unitOfWorks) : ICreateOrderProcess
+        IUnitOfWork unitOfWorks,
+        ILogger<CreateOrderProcess> logger) : ICreateOrderProcess
     {
         public async Task<Result<int>> ProcessAsync(
             CustomerInformation customer,
@@ -29,6 +31,7 @@ namespace WMS.Application.Features.Orders.Command.Service
             var result = await DecreaseStockForOrderAsync(items, ct);
             if (!result.IsSuccess)
             {
+                logger.LogInformation("The retrieval of products from inventory failed");
                 return result.Error!;
             }
 
@@ -38,13 +41,17 @@ namespace WMS.Application.Features.Orders.Command.Service
             var assignResult = await AssignItemsToOrder(items, order, ct);
             if(!assignResult)
             {
+                logger.LogInformation("Failed to assign the product to the order");
                 return Errors<Product>.NotFound;
             }
             await CreateTask(order, result.Value, ct);
 
             await unitOfWorks.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
-
+            logger.LogInformation(
+                "The order id: {OrderId} was successfully created, items in order: {ItemsCount}",
+                order.Id,
+                items.Count);
             return order.Id;
         }
 
@@ -60,7 +67,9 @@ namespace WMS.Application.Features.Orders.Command.Service
             var lines = BuildOrderLine(items, products);
 
             if (!lines.IsSuccess)
+            {
                 return  lines.Error!;
+            }
 
             IReadOnlyCollection<StockResult>  stockResult = await decreaseQuantity.DecreaseAsync(
                 lines.Value, p => p.Product!.Barcode,
