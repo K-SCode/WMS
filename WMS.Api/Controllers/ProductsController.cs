@@ -47,10 +47,12 @@ namespace WMS.Api.Controllers
         [HttpGet()]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [Authorize(Policy = Policy.ManagerOrWarehouseman)]
-        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] ListProductQuery query,
+            CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new ListProductQuery(), cancellationToken);
-            return result.ToOkOrProblem(p => p.Adapt<List<ProductResponse>>());
+            var result = await sender.Send(query, cancellationToken);
+            return result.ToOkOrProblem();
         }
 
         [HttpPut("{id:int}")]
