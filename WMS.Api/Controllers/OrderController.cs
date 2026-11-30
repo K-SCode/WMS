@@ -48,9 +48,11 @@ namespace WMS.Api.Controllers
         }
 
         [HttpGet()]
-        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] ListOrderQuery query,
+            CancellationToken cancellationToken)
         {
-            var orders = await sender.Send(new ListOrderQuery(), cancellationToken);
+            var orders = await sender.Send(query, cancellationToken);
             return orders.ToOkOrProblem();
         }
         [HttpGet("{id:int}")]

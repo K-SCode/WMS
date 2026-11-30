@@ -3,7 +3,9 @@
     public record OrderDto(
         int Id,
         string InvoiceNumber,
-       string Status,
+        string Status,
+        DateTime CreatedAt,
+        DateTime? UpdatedAt,
         string UserEmail,
         string FirstName,
         string LastName,
