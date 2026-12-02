@@ -25,7 +25,7 @@ namespace WMS.Api.Controllers
         /// <remarks>
         /// Adds delivered products to stock. Overflow and unknown products create warehouse tasks.
         /// </remarks>
-        [HttpPut("[action]")]
+        [HttpPost("[action]")]
         [Authorize(Policy = Policy.ManagerOrWarehouseman)]
         [ProducesResponseType<bool>(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
