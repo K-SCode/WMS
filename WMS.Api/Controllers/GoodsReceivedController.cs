@@ -42,9 +42,11 @@ namespace WMS.Api.Controllers
         }
         [HttpGet()]
         [Authorize(Roles = Roles.Manager)]
-        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] ListGoodsReceivedQuery query,
+            CancellationToken cancellationToken)
         {
-            var goodsReceiveds = await sender.Send(new ListGoodsReceivedQuery(), cancellationToken);
+            var goodsReceiveds = await sender.Send(query, cancellationToken);
             return goodsReceiveds.ToOkOrProblem(); 
         }
         [HttpGet("{id:int}")]
