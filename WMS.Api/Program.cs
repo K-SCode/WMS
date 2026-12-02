@@ -6,6 +6,9 @@ using WMS.Application;
 using WMS.Application.Interfaces.Infrastructure;
 using WMS.Infrastructure;
 using WMS.Infrastructure.Data;
+using Scalar.AspNetCore;
+using WMS.Api.OpenApi;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +21,8 @@ builder.Host.UseSerilog((context, loggerConfig) =>
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddMapster();
 
@@ -29,14 +33,24 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+await IdentitySeeder.SeedRolesAsync(app.Services);
 if (app.Environment.IsDevelopment())
 {
     await IdentitySeeder.SeedUserAsync(app.Services);
+    app.MapOpenApi();
+    app.MapScalarApiReference(options => options
+        .WithTitle("WMS API")
+        .AddPreferredSecuritySchemes(["Bearer"])
+        .EnablePersistentAuthentication());
 }
-await IdentitySeeder.SeedRolesAsync(app.Services);
 
 
 app.UseSerilogRequestLogging();
