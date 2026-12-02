@@ -12,6 +12,7 @@ namespace WMS.Api.Controllers
     [Authorize(Roles = Roles.Manager)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [Route("api/[controller]")]
     public class UserController(ISender sender) : Controller
     {
         [HttpPost("[action]")]
@@ -23,9 +24,11 @@ namespace WMS.Api.Controllers
             return result.ToOkOrProblem();
         }
         [HttpGet]
-        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] ListUsersQuery query,
+            CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new ListUsersQuery(), cancellationToken);
+            var result = await sender.Send(query, cancellationToken);
             return result.ToOkOrProblem();
         }
         [HttpGet("{Id:int}")]

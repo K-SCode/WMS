@@ -43,7 +43,7 @@ namespace WMS.Application.Features.Products.Query.List
             {
                 Search = string.IsNullOrWhiteSpace(query.Search)
                 ? null
-                : $"%{query.Search.Trim()}%",
+                : $"%{query.Search.Trim()}%", 
                 MinPrice = query.MinPrice,
                 MaxPrice = query.MaxPrice,
                 Skip = (query.Page - 1) * query.PageSize,
