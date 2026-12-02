@@ -85,10 +85,12 @@ namespace WMS.Api.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [Authorize(Policy = Policy.ManagerOrWarehouseman)]
-        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] ListLocationQuery query,
+            CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new ListLocationQuery(), cancellationToken);
-            return result.ToOkOrProblem(l => l.Adapt<List<LocationResponse>>());
+            var result = await sender.Send(query, cancellationToken);
+            return result.ToOkOrProblem();
         }
     }
 }
