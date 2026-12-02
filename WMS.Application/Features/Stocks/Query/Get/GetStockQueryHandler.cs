@@ -11,14 +11,16 @@ namespace WMS.Application.Features.Stocks.Query.Get
     {
         private const string sql = """
             SELECT
-                Id,
-                LocationId,
-                ProductId,
-                Quantity,
-                MaxQuantity,
-                RowVersion AS Version
-            FROM [Stocks]
-            WHERE Id = @Id
+                s.Id,
+                s.LocationId,
+                s.ProductId,
+                p.Name AS ProductName,
+                s.Quantity,
+                s.MaxQuantity,
+                s.RowVersion AS Version
+            FROM [Stocks] s
+            JOIN [Products] p ON p.Id = s.ProductId
+            WHERE s.Id = @Id
             """;
         public async ValueTask<Result<StockDto>> Handle(GetStockQuery query, CancellationToken cancellationToken)
         {
