@@ -4,7 +4,7 @@ namespace WMS.Application.Features.Orders.Query.List
 {
     public class ListOrderQueryValidator : AbstractValidator<ListOrderQuery>
     {
-        private readonly string[] _sortColumns = ["status", "createat","updatedat"];
+        private readonly string[] _sortColumns = ["status", "createdat","updatedat"];
         public ListOrderQueryValidator()
         {
             RuleFor(q => q.Page)

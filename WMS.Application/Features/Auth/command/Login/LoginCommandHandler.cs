@@ -11,6 +11,10 @@ namespace WMS.Application.Features.Auth.command.Login
         public async ValueTask<Result<LoginDto>> Handle(LoginCommand command, CancellationToken cancellationToken)
         {
             var result = await identityService.LoginUserAsync(command.Email, command.Password);
+            if(!result.IsSuccess)
+            {
+                return result.Error!;
+            }
             return result.Value.Adapt<LoginDto>();
         }
     }

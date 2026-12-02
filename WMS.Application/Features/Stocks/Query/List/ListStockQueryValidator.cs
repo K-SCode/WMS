@@ -4,7 +4,7 @@ namespace WMS.Application.Features.Stocks.Query.List
 {
     public class ListStockQueryValidator : AbstractValidator<ListStockQuery>
     {
-        private readonly string[] _sortColumns = ["quantity", "maxQuantity"];
+        private readonly string[] _sortColumns = ["quantity", "maxquantity"];
         public ListStockQueryValidator()
         {
             RuleFor(q => q.Page)

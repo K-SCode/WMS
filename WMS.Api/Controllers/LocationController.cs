@@ -28,7 +28,7 @@ namespace WMS.Api.Controllers
             CancellationToken cancellationToken)
         {
             var result = await sender.Send(request, cancellationToken);
-            return result.ToOkOrProblem();
+            return result.ToCreatedAtActionOrProblem(nameof(GetById), nameof(LocationController));
         }
         [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]

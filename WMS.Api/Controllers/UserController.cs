@@ -13,6 +13,7 @@ namespace WMS.Api.Controllers
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [Route("api/[controller]")]
+    [ApiController]
     public class UserController(ISender sender) : Controller
     {
         [HttpPost("[action]")]
